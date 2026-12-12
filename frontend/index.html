@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudTask — Project & Task Manager</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-soft: #111827;
+      --card: rgba(17, 24, 39, 0.88);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 32%),
+        radial-gradient(circle at 88% 15%, rgba(99, 102, 241, 0.16), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: inline-block;
+    }
+
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+    .dot.err { background: var(--red); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.35s ease;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+
+    label:first-of-type { margin-top: 0; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.92rem;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    textarea { resize: vertical; min-height: 76px; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-edit {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .toolbar input { flex: 1; min-width: 180px; }
+    .toolbar select { width: auto; min-width: 140px; }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-item {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .task-item.done { opacity: 0.76; }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-desc {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-cat {
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.32);
+    }
+
+    .prio-High { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .prio-Medium { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .prio-Low { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+
+    .task-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+      min-width: 145px;
+    }
+
+    .task-actions select {
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .arch-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      font-size: 0.85rem;
+    }
+
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .node {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      text-align: center;
+    }
+
+    .node strong { display: block; font-size: 0.88rem; }
+    .node span { color: var(--muted); font-size: 0.76rem; }
+
+    .arrow { color: var(--accent); font-weight: 700; }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #020617;
+      color: #a5f3fc;
+      overflow-x: auto;
+      font-size: 0.78rem;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: #111827;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <h1>CloudTask Workspace</h1>
+        <p class="subtitle">Organize, prioritize, and track your project tasks in one place.</p>
+      </div>
+      <div class="status-pills">
+        <button class="btn-secondary" type="button" onclick="refreshAll()">Refresh</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Tasks</div>
+        <div class="kpi-value" id="stat-total">0</div>
+        <div class="kpi-sub">All tracked tasks</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">To Do</div>
+        <div class="kpi-value" id="stat-todo" style="color: #93c5fd;">0</div>
+        <div class="kpi-sub">Pending tasks</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">In Progress</div>
+        <div class="kpi-value" id="stat-progress" style="color: #fcd34d;">0</div>
+        <div class="kpi-sub">Active work</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Completed</div>
+        <div class="kpi-value" id="stat-done" style="color: #4ade80;">0</div>
+        <div class="kpi-sub"><span id="completion-pct">0%</span> completion</div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <aside>
+        <div class="card">
+          <h2>Add New Task</h2>
+          <form id="create-form">
+            <label for="title">Task Title</label>
+            <input id="title" type="text" placeholder="e.g. Deploy ECS Service" required />
+
+            <label for="description">Description</label>
+            <textarea id="description" placeholder="Details about this task..."></textarea>
+
+            <div class="row-2">
+              <div>
+                <label for="category">Category</label>
+                <select id="category">
+                  <option value="Frontend">Frontend</option>
+                  <option value="Backend">Backend</option>
+                  <option value="Database">Database</option>
+                  <option value="AWS Cloud" selected>AWS Cloud</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+              <div>
+                <label for="priority">Priority</label>
+                <select id="priority">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn-primary" type="submit">+ Add Task</button>
+          </form>
+        </div>
+      </aside>
+
+      <main class="card">
+        <h2>Project Tasks</h2>
+        <div class="toolbar">
+          <input id="search-input" type="search" placeholder="Search tasks by title or description..." />
+          <select id="category-filter">
+            <option value="">All Categories</option>
+            <option value="Frontend">Frontend</option>
+            <option value="Backend">Backend</option>
+            <option value="Database">Database</option>
+            <option value="AWS Cloud">AWS Cloud</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+
+        <div class="filter-tabs" id="status-tabs">
+          <button type="button" class="tab active" data-status="">All</button>
+          <button type="button" class="tab" data-status="Todo">Todo</button>
+          <button type="button" class="tab" data-status="In Progress">In Progress</button>
+          <button type="button" class="tab" data-status="Done">Done</button>
+        </div>
+
+        <div id="task-list" class="task-list">
+          <div style="color: var(--muted);">Loading tasks...</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="edit-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Edit Task</h2>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id" />
+        <label for="edit-title">Title</label>
+        <input id="edit-title" type="text" required />
+
+        <label for="edit-description">Description</label>
+        <textarea id="edit-description"></textarea>
+
+        <div class="row-2">
+          <div>
+            <label for="edit-category">Category</label>
+            <select id="edit-category">
+              <option value="Frontend">Frontend</option>
+              <option value="Backend">Backend</option>
+              <option value="Database">Database</option>
+              <option value="AWS Cloud">AWS Cloud</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-priority">Priority</label>
+            <select id="edit-priority">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="edit-status">Status</label>
+        <select id="edit-status">
+          <option value="Todo">Todo</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Done">Done</option>
+        </select>
+
+        <div class="row-2" style="margin-top: 16px;">
+          <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn-primary" style="margin-top: 0;">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let activeStatus = '';
+    let tasksCache = [];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text ?? '';
+      return div.innerHTML;
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/stats');
+        if (!res.ok) return;
+        const { summary } = await res.json();
+        document.getElementById('stat-total').textContent = summary.total;
+        document.getElementById('stat-todo').textContent = summary.todo;
+        document.getElementById('stat-progress').textContent = summary.in_progress;
+        document.getElementById('stat-done').textContent = summary.done;
+        const pct = summary.total > 0 ? Math.round((summary.done / summary.total) * 100) : 0;
+        document.getElementById('completion-pct').textContent = pct + '%';
+        document.getElementById('progress-fill').style.width = pct + '%';
+      } catch (_) {}
+    }
+
+    async function loadTasks() {
+      const search = document.getElementById('search-input').value.trim();
+      const category = document.getElementById('category-filter').value;
+      const params = new URLSearchParams();
+      if (activeStatus) params.set('status', activeStatus);
+      if (category) params.set('category', category);
+      if (search) params.set('search', search);
+
+      const listEl = document.getElementById('task-list');
+      try {
+        const res = await fetch('/api/tasks?' + params.toString());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        tasksCache = await res.json();
+
+        if (!tasksCache.length) {
+          listEl.innerHTML = '<div style="color: var(--muted); padding: 20px 0;">No tasks match the current filter.</div>';
+          return;
+        }
+
+        listEl.innerHTML = tasksCache.map(t => `
+          <div class="task-item ${t.status === 'Done' ? 'done' : ''}">
+            <div style="flex: 1;">
+              <div class="task-title">${escapeHtml(t.title)}</div>
+              ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ''}
+              <div class="badges">
+                <span class="badge badge-cat">${escapeHtml(t.category)}</span>
+                <span class="badge prio-${escapeHtml(t.priority)}">${escapeHtml(t.priority)} Priority</span>
+              </div>
+            </div>
+            <div class="task-actions">
+              <select aria-label="Change status" onchange="updateStatus(${t.id}, this.value)">
+                <option value="Todo" ${t.status === 'Todo' ? 'selected' : ''}>Todo</option>
+                <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                <option value="Done" ${t.status === 'Done' ? 'selected' : ''}>Done</option>
+              </select>
+              <div class="action-btns">
+                <button type="button" class="btn-edit" onclick="openEditModal(${t.id})">Edit</button>
+                <button type="button" class="btn-danger" onclick="deleteTask(${t.id})">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = `<div style="color: #fca5a5;">Failed to load tasks: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadStats(), loadTasks()]);
+    }
+
+    document.getElementById('create-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('title').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        category: document.getElementById('category').value,
+        priority: document.getElementById('priority').value,
+      };
+      if (!payload.title) return;
+
+      const res = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        e.target.reset();
+        showToast('Task added');
+        await Promise.all([loadStats(), loadTasks()]);
+      } else {
+        showToast('Failed to add task');
+      }
+    });
+
+    async function updateStatus(id, status) {
+      const res = await fetch(`/api/tasks/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        showToast(`Status updated to "${status}"`);
+        await Promise.all([loadStats(), loadTasks()]);
+      }
+    }
+
+    async function deleteTask(id) {
+      const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        showToast('Task deleted');
+        await Promise.all([loadStats(), loadTasks()]);
+      }
+    }
+
+    function openEditModal(id) {
+      const task = tasksCache.find(t => t.id === id);
+      if (!task) return;
+      document.getElementById('edit-id').value = task.id;
+      document.getElementById('edit-title').value = task.title;
+      document.getElementById('edit-description').value = task.description || '';
+      document.getElementById('edit-category').value = task.category;
+      document.getElementById('edit-priority').value = task.priority;
+      document.getElementById('edit-status').value = task.status;
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.remove('open');
+    }
+
+    document.getElementById('edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const payload = {
+        title: document.getElementById('edit-title').value.trim(),
+        description: document.getElementById('edit-description').value.trim(),
+        category: document.getElementById('edit-category').value,
+        priority: document.getElementById('edit-priority').value,
+        status: document.getElementById('edit-status').value,
+      };
+      const res = await fetch(`/api/tasks/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        closeEditModal();
+        showToast('Task updated');
+        await Promise.all([loadStats(), loadTasks()]);
+      }
+    });
+
+    document.getElementById('status-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-status]');
+      if (!btn) return;
+      document.querySelectorAll('#status-tabs .tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeStatus = btn.dataset.status;
+      loadTasks();
+    });
+
+    document.getElementById('category-filter').addEventListener('change', loadTasks);
+    document.getElementById('search-input').addEventListener('input', loadTasks);
+
+    refreshAll();
+  </script>
+</body>
+</html>
