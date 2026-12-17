@@ -81,6 +81,16 @@ docker compose down
    ```
 5. Open `http://<EC2-Public-IP>:8080`.
 
+### Option C: Public Domain + HTTPS (Let's Encrypt) on EC2
+1. Create a public domain or free subdomain (e.g., on **DuckDNS**, **FreeDNS**, **Namecheap**, or **AWS Route 53**) with an `A` record pointing to your EC2 Public IP (`3.25.166.132`).
+2. Ensure EC2 Security Group allows inbound TCP ports **80** (HTTP) and **443** (HTTPS).
+3. Run the Let's Encrypt setup script on EC2:
+   ```bash
+   cd ~/project1
+   bash aws/setup-https.sh <your-domain> <your-email>
+   ```
+4. Open `https://<your-domain>`.
+
 ### Option B: Amazon ECR + ECS Fargate + RDS PostgreSQL (Production)
 1. Install **AWS CLI v2** (`winget install Amazon.AWSCLI`) and run `aws configure` (Region: `ap-southeast-2`).
 2. Push images to ECR (`457951842842.dkr.ecr.ap-southeast-2.amazonaws.com`):

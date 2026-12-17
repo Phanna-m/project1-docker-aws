@@ -2,3 +2,6 @@
 *.pem
 *.key
 node_modules/
+certbot/
+nginx-https/
+docker-compose.https.yml

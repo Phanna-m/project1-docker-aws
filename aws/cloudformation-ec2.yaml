@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >
   Project1 Midterm Homework - EC2 + Security Group ready for Docker Compose (ap-southeast-2).
-  Allows HTTP (8080/80) for Frontend, 3000 for Backend API, and 22 for SSH. Keeps DB port 5432 private.
+  Allows HTTP (80, 8080), HTTPS (443), API (3000), and SSH (22). Keeps DB port 5432 private.
 
 Parameters:
   InstanceType:
@@ -27,7 +27,7 @@ Resources:
   Project1SecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: Allow Web (8080, 80), API (3000), and SSH (22). PostgreSQL 5432 stays closed.
+      GroupDescription: Allow Web (80, 443, 8080), API (3000), and SSH (22). PostgreSQL 5432 stays closed.
       SecurityGroupIngress:
         - IpProtocol: tcp
           FromPort: 22
@@ -36,6 +36,10 @@ Resources:
         - IpProtocol: tcp
           FromPort: 80
           ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
           CidrIp: 0.0.0.0/0
         - IpProtocol: tcp
           FromPort: 8080
